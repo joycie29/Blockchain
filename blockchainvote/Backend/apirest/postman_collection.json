@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "apirest - Backend",
+    "_postman_id": "apirest-backend-collection",
+    "description": "Collection pour tester l'API (auth, elections, candidates, votes, blockchain)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "authToken", "value": "" },
+    { "key": "electionId", "value": "" },
+    { "key": "candidateId", "value": "" },
+    { "key": "voteId", "value": "" },
+    { "key": "blockId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"adminpass\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"adminpass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set('adminToken', json.token); }",
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register (User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"user1\",\n  \"password\": \"userpass\",\n  \"role\": \"user\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+          }
+        },
+        {
+          "name": "Login (User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"user1\",\n  \"password\": \"userpass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set('authToken', json.token); }",
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elections",
+      "item": [
+        {
+          "name": "Create Election (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Test Election\",\n  \"description\": \"Test desc\",\n  \"startDate\": \"2025-12-20T00:00:00.000Z\",\n  \"endDate\": \"2025-12-30T00:00:00.000Z\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/elections", "host": ["{{baseUrl}}"], "path": ["api","elections"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) pm.environment.set('electionId', json.id);",
+                  "pm.test('Created', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Elections",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/elections", "host": ["{{baseUrl}}"], "path": ["api","elections"] }
+          }
+        },
+        {
+          "name": "Get Election by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/elections/{{electionId}}", "host": ["{{baseUrl}}"], "path": ["api","elections","{{electionId}}"] }
+          }
+        },
+        {
+          "name": "Update Election (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Title\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/elections/{{electionId}}", "host": ["{{baseUrl}}"], "path": ["api","elections","{{electionId}}"] }
+          }
+        },
+        {
+          "name": "Delete Election (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/elections/{{electionId}}", "host": ["{{baseUrl}}"], "path": ["api","elections","{{electionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidates",
+      "item": [
+        {
+          "name": "Create Candidate (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Candidate A\",\n  \"electionId\": {{electionId}}\n}" },
+            "url": { "raw": "{{baseUrl}}/api/candidates", "host": ["{{baseUrl}}"], "path": ["api","candidates"] }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get('electionId')) {",
+                  "  throw new Error('electionId is not set. Run Create Election and set electionId.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.candidate && json.candidate.id) pm.environment.set('candidateId', json.candidate.id);",
+                  "pm.test('Created candidate', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Candidates by Election",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/candidates/election/{{electionId}}", "host": ["{{baseUrl}}"], "path": ["api","candidates","election","{{electionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Votes",
+      "item": [
+        {
+          "name": "Cast Vote (User)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"candidateId\": {{candidateId}},\n  \"electionId\": {{electionId}}\n}" },
+            "url": { "raw": "{{baseUrl}}/api/votes", "host": ["{{baseUrl}}"], "path": ["api","votes"] }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.environment.get('candidateId') || !pm.environment.get('electionId')) {",
+                  "  throw new Error('candidateId or electionId missing. Create election and candidate first.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.vote) pm.environment.set('voteId', json.data.vote.id);",
+                  "pm.test('Vote casted', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blockchain",
+      "item": [
+        {
+          "name": "Get Mempool",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/block/mempool", "host": ["{{baseUrl}}"], "path": ["api","block","mempool"] }
+          }
+        },
+        {
+          "name": "Mine Block (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/block/mine", "host": ["{{baseUrl}}"], "path": ["api","block","mine"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.block && json.block.id) pm.environment.set('blockId', json.block.id);",
+                  "pm.test('Block mined', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Chain",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/block/chain", "host": ["{{baseUrl}}"], "path": ["api","block","chain"] }
+          }
+        },
+        {
+          "name": "Validate Chain",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/block/validate", "host": ["{{baseUrl}}"], "path": ["api","block","validate"] }
+          }
+        },
+        {
+          "name": "Get Block by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/block/{{blockId}}", "host": ["{{baseUrl}}"], "path": ["api","block","{{blockId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (routes non montées par défaut)",
+      "description": "Certains endpoints admin existent mais ne sont pas encore montés dans `server.js`. Ils sont inclus ici pour tests si vous activez `app.use('/api/admin', adminRoutes)`.",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["api","admin","dashboard"] }
+          }
+        },
+        {
+          "name": "Admin Get Votes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/votes", "host": ["{{baseUrl}}"], "path": ["api","admin","votes"] }
+          }
+        }
+      ]
+    }
+  ]
+}
